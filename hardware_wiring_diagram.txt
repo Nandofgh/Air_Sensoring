@@ -1,0 +1,90 @@
+================================================================================
+HARDWARE WIRING & I2C BUS SCHEMATIC - AIR_SENSORING (ESP32 DEVKIT V1)
+================================================================================
+
+1. SYSTEM OVERVIEW
+--------------------------------------------------------------------------------
+Microcontroller : ESP32 NodeMCU DevKit V1 (30-Pin Version)
+Bus Topology    : Shared I2C Bus (3.3V Logic Level)
+Peripheral 1    : Bosch BME280 Environmental Sensor (I2C Address: 0x76)
+Peripheral 2    : SSD1306 OLED Display 128x64 px    (I2C Address: 0x3C)
+Status LED      : Internal Onboard Blue LED         (GPIO 2 / PIN_D2)
+
+
+2. ASCII WIRING DIAGRAM (TOP VIEW - USB PORT AT BOTTOM)
+--------------------------------------------------------------------------------
+
+                     +-------------------------------+
+                     |       ESP32 DevKit V1         |
+                     |          (30 Pins)            |
+                     |                               |
+          [EN]  o----| 1  EN                 D23  30 |----o [GPIO23]
+          [VP]  o----| 2  VP                 D22  29 |----o [GPIO22 / I2C_SCL] ===+
+          [VN]  o----| 3  VN                 TX0  28 |----o [GPIO1]               |
+          [D34] o----| 4  D34                RX0  27 |----o [GPIO3]               |
+          [D35] o----| 5  D35                D21  26 |----o [GPIO21 / I2C_SDA] =+ |
+          [D32] o----| 6  D32                D19  25 |----o [GPIO19]            | |
+          [D33] o----| 7  D33                D18  24 |----o [GPIO18]            | |
+          [D25] o----| 8  D25                 D5  23 |----o [GPIO5]             | |
+          [D26] o----| 9  D26                TX2  22 |----o [GPIO17]            | |
+          [D27] o----| 10 D27                RX2  21 |----o [GPIO16]            | |
+          [D14] o----| 11 D14                 D4  20 |----o [GPIO4]             | |
+          [D12] o----| 12 D12                 D2  19 |----o [GPIO2 -> Int. LED] | |
+          [D13] o----| 13 D13                D15  18 |----o [GPIO15]            | |
+   +----o [GND] o----| 14 GND                GND  17 |----o [GND] =========+    | |
+   |      [VIN] o----| 15 VIN                3V3  16 |----o [3.3V] ======+ |    | |
+   |                 |          [ USB-C ]            |                   | |    | |
+   |                 +-------------------------------+                   | |    | |
+   |                                                                     | |    | |
+   |  (Optional Common Ground)                                           | |    | |
+   +-----------------------------------------------------------------+   | |    | |
+                                                                     |   | |    | |
+   ==================================================================|===|=|====|=|==
+   SHARED 3.3V POWER & I2C BUS LINES                                 |   | |    | |
+   ==================================================================|===|=|====|=|==
+                                                                     |   | |    | |
+          +----------------------------------------------------------+---+ |    | |
+          |  +-------------------------------------------------------+-----+    | |
+          |  |  +----------------------------------------------------+----------+ |
+          |  |  |  +-------------------------------------------------+------------+
+          |  |  |  |                                                 |   |      | |
+          v  v  v  v                                                 v   v      v v
+   +----------------------+                                   +----------------------+
+   |   BOSCH BME280       |                                   |   OLED SSD1306       |
+   |   (I2C Addr: 0x76)   |                                   |   (I2C Addr: 0x3C)   |
+   +----------------------+                                   +----------------------+
+   | VCC / VIN  <-- 3.3V  |                                   | VCC / VDD  <-- 3.3V  |
+   | GND        <-- GND   |                                   | GND        <-- GND   |
+   | SDA        <-> GPIO21|                                   | SDA        <-> GPIO21|
+   | SCL        <-- GPIO22|                                   | SCL        <-- GPIO22|
+   +----------------------+                                   +----------------------+
+   * Note: For 6-pin BME280 modules, leave CSB floating (or tied to 3.3V for I2C mode)
+     and tie SDO to GND to select address 0x76 (SDO to 3.3V sets address 0x77).
+
+
+3. PIN-TO-PIN CONNECTION TABLE
+--------------------------------------------------------------------------------
++-------------------+--------------------+--------------------+------------------+
+| Signal / Function | ESP32 Pin          | BME280 Pin         | SSD1306 OLED Pin |
++-------------------+--------------------+--------------------+------------------+
+| Power (+3.3V DC)  | 3V3 (Pin 16)       | VCC / VIN          | VCC / VDD        |
+| Ground (0V)       | GND (Pin 17 or 14) | GND                | GND              |
+| I2C Data (SDA)    | D21 (GPIO 21)      | SDA / SDI          | SDA              |
+| I2C Clock (SCL)   | D22 (GPIO 22)      | SCL / SCK          | SCL              |
+| Onboard LED       | D2  (GPIO 2)       | N/A                | N/A              |
++-------------------+--------------------+--------------------+------------------+
+
+
+4. ELECTRICAL & HARDWARE NOTES
+--------------------------------------------------------------------------------
+- Voltage Compatibility: Both the BME280 and SSD1306 OLED operate at 3.3V logic.
+  Do NOT connect VCC to the ESP32 VIN (5V) pin if using bare 3.3V sensor breakouts
+  without an onboard voltage regulator.
+- Pull-up Resistors: Standard BME280 and SSD1306 breakout boards already include
+  onboard 4.7 kOhm or 10 kOhm pull-up resistors on SDA and SCL. External pull-ups
+  are typically unnecessary for short breadboard jumper wires.
+- I2C Address Conflict Check:
+  * BME280  = 0x76 (defined as BME280_Adress in BME280.h)
+  * SSD1306 = 0x3C (hardcoded in OledInitialize() in OLED_I2C.cpp)
+  No address collision occurs on the shared bus.
+================================================================================
